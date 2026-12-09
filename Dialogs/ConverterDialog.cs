@@ -411,14 +411,15 @@ namespace WebMConverter.Dialogs
                 _outduration = ProbeDuration(_outfile, false);
                 if (_isloop)
                     _induration *= 2;
-                if (Math.Abs(_induration - _outduration) > 0.1 && !_arguments[0].Contains("minterpolate") && !_arguments[0].Contains("setpts") && Program.Loop == null)
+                bool hasFilesizeLimit = Array.Exists(_arguments, a => a != null && a.Contains(" -fs "));
+                if (hasFilesizeLimit && _induration > 0 && _outduration > 0 && (_induration - _outduration) > 0.5 && !_arguments[0].Contains("minterpolate") && !_arguments[0].Contains("setpts") && Program.Loop == null)
                 {
                     boxOutput.AppendText($"{Environment.NewLine}{Environment.NewLine}Restraints are too high!");
 
                     boxOutput.AppendText($"{Environment.NewLine}Your output file was encoded successfully, but because of your filesize constraints, it's missing a bit at the end.");
                     boxOutput.AppendText($"{Environment.NewLine}Either raise your limit, or lower your resolution and/or bitrate.");
 
-                    boxOutput.AppendText($"{Environment.NewLine}Amount of video lost: {Math.Abs(_induration - _outduration)}s");
+                    boxOutput.AppendText($"{Environment.NewLine}Amount of video lost: {(_induration - _outduration):0.###}s");
 
                     taskbarManager.SetProgressState(TaskbarProgressBarState.Error);
                     pictureStatus.BackgroundImage = StatusImages.Images["Failure"];
